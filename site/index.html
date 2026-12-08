@@ -10,30 +10,199 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" id="skip">Skip to content</a>
 <div class="wrap">
-<header class="top"><a class="brand" href="index.html"><i></i>Lotus Controller</a><nav aria-label="Main"><a href="index.html" aria-current="page">Start</a><a href="control.html">Controller</a><a href="effects.html">Effects</a><a href="protocol.html">Protocol</a><a href="app.html">The app</a></nav></header>
-<main id="main">
+<header class="top"><a class="brand" href="#start"><i></i>Lotus Controller</a><nav aria-label="Main"><a href="#start" data-nav="start">Start</a><a href="#controller" data-nav="controller">Controller</a><a href="#effects" data-nav="effects">Effects</a><a href="#protocol" data-nav="protocol">Protocol</a><a href="#app" data-nav="app">The app</a></nav></header>
+<main id="main" tabindex="-1">
+<div class="page" id="page-start" data-title="Lotus Controller: control a MELK-OA10 LED chain from your browser" hidden>
 
 <section style="padding-top:4rem">
 <h1>Your LED chain, from a browser tab</h1>
 <p class="lede">Power, colour, 234 effects, built-in scenes and custom colour sequences for MELK-OA10 lamps. The page talks to the lamp over Bluetooth, with no app and no account.</p>
-<div class="strip chase" id="strip" aria-hidden="true"></div>
-<p><a class="btn" href="control.html">Open the controller</a></p>
+<div class="strip chase" id="strip0" aria-hidden="true"></div>
+<p><a class="btn" href="#controller">Open the controller</a></p>
 <p class="note">Untested on a real lamp so far. The protocol comes from decompiling the LotusLamp X app. If a control does nothing, the frame log on the controller page shows what was sent.</p>
 </section>
 <section>
 <ul class="paths">
-<li><a href="control.html"><strong>Controller</strong><span>Connect over Bluetooth and drive the lamp. Needs Chrome or Edge.</span></a></li>
-<li><a href="effects.html"><strong>Effects</strong><span>All 234 effects of the Symphony family, searchable, with the bytes each one sends.</span></a></li>
-<li><a href="protocol.html"><strong>Protocol</strong><span>Bluetooth service, frame format, commands, encryption and the custom scene format.</span></a></li>
-<li><a href="app.html"><strong>The app</strong><span>What the original app can do, which lamp families it supports, and what could be added.</span></a></li>
+<li><a href="#controller"><strong>Controller</strong><span>Connect over Bluetooth and drive the lamp. Needs Chrome or Edge.</span></a></li>
+<li><a href="#effects"><strong>Effects</strong><span>All 234 effects of the Symphony family, searchable, with the bytes each one sends.</span></a></li>
+<li><a href="#protocol"><strong>Protocol</strong><span>Bluetooth service, frame format, commands, encryption and the custom scene format.</span></a></li>
+<li><a href="#app"><strong>The app</strong><span>What the original app can do, which lamp families it supports, and what could be added.</span></a></li>
 </ul>
 </section>
+</div>
+<div class="page" id="page-controller" data-title="Controller · Lotus Controller" hidden>
+
+<section style="padding-top:2.5rem">
+<h1 style="font-size:clamp(2.2rem,6vw,3.8rem)">Controller</h1>
+<p class="lede" id="support">Pick your lamp from the Bluetooth list. Its name starts with MELK-.</p>
+<div class="strip lit" id="strip" aria-hidden="true"></div>
+</section>
+<div class="bar">
+<button id="connect" type="button">Connect lamp</button>
+<button id="disc" type="button" class="quiet" disabled>Disconnect</button>
+<span id="status" role="status" aria-live="polite">Not connected</span>
+</div>
+<fieldset id="lamp" disabled>
+<div class="group"><div><h2>Light</h2><p class="hint">Power, colour and brightness.</p></div><div>
+ <div class="row"><button id="on" type="button">Power on</button><button id="off" type="button" class="quiet">Power off</button></div>
+ <div class="row"><label for="col">Colour</label><input type="color" id="col" value="#ff4fa3"><div class="sw" id="sw" role="group" aria-label="Colour presets"></div></div>
+ <div class="row"><label for="bri">Brightness</label><input type="range" id="bri" min="1" max="100" value="60"><output id="briv" for="bri">60</output></div>
+</div></div>
+
+<div class="group"><div><h2>Effects</h2><p class="hint">The lamp's own animations. <a href="#effects">Browse them all</a>.</p></div><div>
+ <div class="row"><label for="mode">Effect</label><select id="mode"></select><button id="setmode" type="button">Play</button></div>
+ <div class="row"><label for="spd">Speed</label><input type="range" id="spd" min="0" max="100" value="50"><output id="spdv" for="spd">50</output></div>
+ <div class="row"><label for="scene">Scene</label><select id="scene"></select><button id="setscene" type="button">Play</button></div>
+ <div class="row"><label for="mic">Music</label><select id="mic"></select><button id="setmic" type="button">Play</button></div>
+ <p class="hint">Music modes react to the lamp's built-in microphone.</p>
+</div></div>
+
+<div class="group"><div><h2>Strip</h2><p class="hint">Saved in the lamp. Set these once after installing.</p></div><div>
+ <div class="row"><label for="leds">LED count</label><input type="number" id="leds" min="10" max="1000" value="100" style="width:6rem"><button id="setleds" type="button">Set count</button></div>
+ <div class="row"><label for="order">Colour order</label><select id="order"><option>RGB</option><option>RBG</option><option>GRB</option><option>GBR</option><option>BRG</option><option>BGR</option></select><button id="setorder" type="button">Set order</button></div>
+ <p class="hint">If red shows up as green, change the colour order.</p>
+</div></div>
+
+<div class="group"><div><h2>Custom scene</h2><p class="hint">Up to 10 colours, repeated along the strip.</p></div><div>
+ <div class="row" id="diycols" role="group" aria-label="Scene colours"></div>
+ <div class="row"><button id="diyadd" type="button" class="quiet">Add colour</button><button id="diydel" type="button" class="quiet">Remove colour</button></div>
+ <div class="row"><label for="diymode">Movement</label><select id="diymode"></select></div>
+ <div class="row"><label for="diygrad">Fade</label><select id="diygrad"><option value="0">No fade</option><option value="1">Dark, light, dark</option><option value="2">Dark to light</option></select></div>
+ <div class="row"><label for="diyspd">Speed</label><input type="range" id="diyspd" min="0" max="100" value="50"><output id="diyspdv" for="diyspd">50</output></div>
+ <div class="row"><button id="diysend" type="button">Send scene</button></div>
+</div></div>
+
+<div class="group"><div><h2>Lamp</h2><p class="hint">Housekeeping.</p></div><div>
+ <div class="row"><button id="sync" type="button" class="quiet">Set lamp clock</button><button id="info" type="button" class="quiet">Ask for info</button></div>
+ <label class="chk"><input type="checkbox" id="enc"> Lamp expects encrypted commands</label>
+ <p class="hint">Only needed if the lamp's name contains <code>*</code>. Ticked automatically when detected.</p>
+</div></div>
+</fieldset>
+<details open><summary>Frame log</summary>
+<p class="mut">Everything sent (TX) and received (RX), in hex. Copy this into a bug report if a control misbehaves.</p>
+<pre id="log" aria-live="off">Nothing sent yet.</pre></details>
+</div>
+<div class="page" id="page-effects" data-title="Effects · Lotus Controller" hidden>
+
+<section style="padding-top:2.5rem">
+<h1 style="font-size:clamp(2.2rem,6vw,3.8rem)">Effects</h1>
+<p class="lede">The 234 animations built into Symphony lamps such as the MELK-OA10, with the exact bytes each one sends.</p>
+<input type="search" id="q" placeholder="Search by name or number" aria-label="Search effects">
+<div class="filters" id="tabs" role="group" aria-label="Filter by group"></div>
+<p class="mut" id="count" role="status" aria-live="polite"></p>
+<div class="tw"><table><thead><tr><th>Name</th><th>Number</th><th>Frame</th><th>Try it</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="mut">Choosing “Play” selects that effect in the controller. Connect there, then press Play.</p>
+</section>
+</div>
+<div class="page" id="page-protocol" data-title="Protocol · Lotus Controller" hidden>
+
+<section style="padding-top:2.5rem">
+<h1 style="font-size:clamp(2.2rem,6vw,3.8rem)">Protocol</h1>
+<p class="lede">How the MELK-OA10 is controlled over Bluetooth LE, as recovered from the LotusLamp X app.</p>
+<ul class="toc"><li><a href="#protocol/gatt">Connection</a></li><li><a href="#protocol/frames">Frames</a></li><li><a href="#protocol/commands">Commands</a></li><li><a href="#protocol/timers">Timers</a></li><li><a href="#protocol/diy">Custom scenes</a></li><li><a href="#protocol/crypto">Encryption</a></li><li><a href="#protocol/open">Unverified</a></li></ul>
+<p class="note">All of this comes from static analysis of the app. None of it is confirmed on hardware yet. Section <a href="#protocol/open">Unverified</a> lists the doubtful parts.</p>
+</section>
+
+<section id="gatt"><h2>Connection</h2>
+<div class="tw"><table>
+<tr><th>Service</th><td><code>0000fff0-0000-1000-8000-00805f9b34fb</code></td></tr>
+<tr><th>Write</th><td><code>0000fff3-…</code> commands, write without response</td></tr>
+<tr><th>Notify</th><td><code>0000fff4-…</code> replies</td></tr>
+<tr><th>Names</th><td><code>ELK-BLEDOM</code>, <code>ELK-BLEDOB</code>, <code>ELK-BULB*</code>, <code>MELK-*</code>, <code>ELBU-*</code></td></tr>
+</table></div>
+<p>The app classifies a name starting with <code>MELK-O</code> as a Symphony lamp: addressable pixels, plain frames, classic custom scene format.</p></section>
+
+<section id="frames"><h2>Frames</h2>
+<p>Most commands are nine bytes: <code>7E LEN CMD p0 p1 p2 p3 p4 EF</code>. Unused parameters are <code>FF</code>, the last one before <code>EF</code> is <code>00</code>. <code>LEN</code> is 7, except 4 for brightness and 6 for the clock.</p>
+<p>Info requests use a different header: <code>8E 05 84 FF FF FF FF</code>. The reply arrives on the notify characteristic.</p></section>
+
+<section id="commands"><h2>Commands</h2>
+<div class="tw"><table>
+<tr><th>Action</th><th>Bytes</th></tr>
+<tr><td>Power on</td><td><code>7E 07 04 FF 01 01 02 01 EF</code></td></tr>
+<tr><td>Power off</td><td><code>7E 07 04 00 01 00 02 01 EF</code></td></tr>
+<tr><td>Brightness 0–100</td><td><code>7E 04 01 <b>BRI</b> 01 FF 02 01 EF</code></td></tr>
+<tr><td>RGB colour</td><td><code>7E 07 05 03 <b>R G B</b> 10 EF</code></td></tr>
+<tr><td>Effect</td><td><code>7E 07 03 <b>ID</b> 06 FF FF 00 EF</code> (<a href="#effects">list</a>)</td></tr>
+<tr><td>Effect speed 0–100</td><td><code>7E 07 02 <b>SPD</b> FF FF FF 00 EF</code></td></tr>
+<tr><td>Music mode (ID 128–135)</td><td><code>7E 07 03 <b>ID</b> 04 FF FF 00 EF</code></td></tr>
+<tr><td>Built-in scene</td><td><code>7E 07 31 <b>SC</b> 07 FF FF 00 EF</code></td></tr>
+<tr><td>LED count 10–1000</td><td><code>7E 07 21 <b>LO HI</b> 00 FF 00 EF</code></td></tr>
+<tr><td>Colour order</td><td><code>7E 07 81 <b>a b c</b> FF 00 EF</code>, R=1 G=2 B=3</td></tr>
+<tr><td>Set lamp clock</td><td><code>7E 06 83 <b>H M S WD</b> 00 EF</code>, Monday=0 … Saturday=5, Sunday=FF</td></tr>
+</table></div></section>
+
+<section id="timers"><h2>Timers</h2>
+<p>The lamp holds six timer slots. Read them with <code>7E 8A 00 00 EF</code> and write all six at once with <code>7E 89 …</code>: six slots of eight bytes, then <code>06 00 EF</code>.</p>
+<p>Each slot is: weekday mask, hour, minute, function, three function values, lights. In the weekday mask, bits 0 to 6 select days and <code>0x80</code> enables the slot. Function codes: 0 none, 1 colour, 2 effect, 3 scene, 4 music, 5 brightness, 6 speed, 7 cold white, 8 warm white, 9 effect, 10 switch.</p>
+<p>The page doesn't offer a timer editor yet.</p></section>
+
+<section id="diy"><h2>Custom scenes</h2>
+<p>A custom scene is sent as three kinds of frame in a row, a few tens of milliseconds apart:</p>
+<pre><code>7E 32 LENlo LENhi CSh CSl FF FF EF   start; LEN = colours × 3
+7E 33 R1 G1 B1 R2 G2 B2 n            two colours per frame, n counts from 1
+7E 34 MOVE FADE SPEED FF FF FF EF    end</code></pre>
+<p><code>CSh CSl</code> is the 16-bit sum of every byte in every frame of the scene, big-endian. Example for red, green, blue:</p>
+<pre><code>7E 32 09 00 0F D5 FF FF EF
+7E 33 FF 00 00 00 FF 00 01
+7E 33 00 00 FF FF FF FF 02
+7E 34 00 00 32 FF FF FF EF</code></pre></section>
+
+<section id="crypto"><h2>Encryption</h2>
+<p>Lamps whose name contains the literal text <code>ELK-*</code> expect power, effect and brightness frames to be encrypted. The MELK-OA10 is not encrypted unless its advertised name contains a <code>*</code>.</p>
+<p>The frame's first and last bytes become <code>AA</code> and <code>55</code>. Each byte is XOR-ed with a keystream built from 12 random bytes, and those 12 bytes follow, XOR-ed with a fixed 16-byte key: <code>2A 7F C1 94 33 DE 45 E0 8B 11 5C A6 09 F2 7D B8</code>. The result is 21 bytes. The controller implements this behind the “encrypted” checkbox.</p></section>
+
+<section id="open"><h2>Unverified</h2>
+<ul>
+<li>Brightness carries a lamp-type byte that is assumed to be <code>01</code>.</li>
+<li>Weekday bit order in timers: assumed bit 0 is Monday.</li>
+<li>The format of the info reply on the notify characteristic.</li>
+<li>Whether the real advertised name of your lamp contains <code>*</code>.</li>
+</ul>
+<p>Full details, the complete command table and the other lamp families are in <a href="https://github.com/wotzlaff/lotus-lamp-web/blob/main/PROTOCOL.md">PROTOCOL.md</a>.</p></section>
+</div>
+<div class="page" id="page-app" data-title="The app · Lotus Controller" hidden>
+
+<section style="padding-top:2.5rem">
+<h1 style="font-size:clamp(2.2rem,6vw,3.8rem)">The app</h1>
+<p class="lede">LotusLamp X is the manufacturer's Android app. This page lists what it does, and what a browser page could add.</p>
+</section>
+<section><h2>What it does</h2>
+<dl class="f">
+<dt>Power and brightness</dt><dd>On and off and 0–100% brightness, per lamp, per group, or for many lamps at once.</dd>
+<dt>Colour</dt><dd>RGB picker, single colour, warm and cold white, RGBW.</dd>
+<dt>Effects</dt><dd>Static colours, jumps, gradients, strobe, breathe, sunrise and sunset, with adjustable speed.</dd>
+<dt>Music</dt><dd>Rhythm modes driven by the phone's microphone or the lamp's own, with sensitivity control.</dd>
+<dt>Timers</dt><dd>Clock sync, on and off timers, and a table of timers stored in the lamp.</dd>
+<dt>Custom scenes</dt><dd>Colour sequences you draw yourself, saved as favourites and cycled automatically.</dd>
+<dt>Groups</dt><dd>Group numbers and a Bluetooth advertising mode that controls dozens of lamps without connecting.</dd>
+<dt>Sensors and extras</dt><dd>Presence and light sensor settings, colour order, factory reset, sharing by QR code.</dd>
+</dl></section>
+<section><h2>Lamp families</h2>
+<dl class="f">
+<dt>Strips and bulbs</dt><dd>One-way, two-way, RGBW and white-temperature, Symphony pixel strips, cabinet, camping and Christmas lights.</dd>
+<dt>Matrix and curtain</dt><dd>Curtain lamps, flag lamps, and text or image upload with about 270 bundled GIF animations.</dd>
+<dt>Car</dt><dd>Two-channel car light, two-in-one, headlight and copper wire.</dd>
+<dt>Home</dt><dd>Fish tank, background light, stair, eave, fan, TV backlight and motor lamps.</dd>
+</dl>
+<p>Only the Symphony family, which includes the MELK-OA10, is covered here. The other families use their own commands that aren't documented yet.</p></section>
+<section><h2>Possible additions</h2>
+<dl class="f">
+<dt>Automation</dt><dd>Sunrise alarms or calendar triggers, written as a few frames.</dd>
+<dt>Sound and screen sync</dt><dd>Drive the colour from the Web Audio API, or from the average colour of a canvas.</dd>
+<dt>Timer editor</dt><dd>A form for the six stored timer slots.</dd>
+<dt>Shareable presets</dt><dd>Scenes saved as links or JSON files.</dd>
+</dl></section>
+</div>
 </main>
 <footer>Unofficial and independent. Not affiliated with the app's vendor. Use it only with lamps you own. <a href="https://github.com/wotzlaff/lotus-lamp-web">Source on GitHub</a></footer>
 </div>
 <script src="common.js"></script>
-<script>buildStrip($("strip"),40)</script>
+<script src="router.js"></script>
+<script>buildStrip($("strip0"),40)</script>
+<script src="control.js"></script>
+<script src="effects.js"></script>
 </body>
 </html>

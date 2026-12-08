@@ -81,6 +81,9 @@ function drawDiy(){const c=$('diycols');c.innerHTML='';
 $('diyadd').onclick=()=>{if(diy.length<10){diy.push('#ffffff');drawDiy()}};
 $('diydel').onclick=()=>{if(diy.length>1){diy.pop();drawDiy()}};
 
+/* effects page calls this when you press Play there */
+function pickMode(id){if([...$('mode').options].some(o=>o.value==id))$('mode').value=id}
+
 /* populate */
 DIYMODES.forEach((k,v)=>$('diymode').add(new Option(k,v)));
 Object.entries(SCENES).forEach(([k,v])=>$('scene').add(new Option(k,v)));
@@ -93,7 +96,6 @@ loadModes().then(modes=>{
  const g={};modes.forEach(m=>{
   if(!g[m.tab]){g[m.tab]=document.createElement('optgroup');g[m.tab].label=TAB_LABEL[m.tab]||m.tab;$('mode').append(g[m.tab])}
   g[m.tab].append(new Option(m.name,m.id))});
- const want=new URLSearchParams(location.search).get('mode');if(want&&[...$('mode').options].some(o=>o.value===want))$('mode').value=want;
 }).catch(()=>log('Could not load the effect list.',true));
 if(!navigator.bluetooth){$('connect').disabled=true;$('support').textContent='This browser has no Web Bluetooth. Use Chrome or Edge on desktop or Android, over https.';$('status').textContent='Unavailable'}
 else $('connect').disabled=false;
