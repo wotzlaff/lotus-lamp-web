@@ -100,3 +100,11 @@ footer{border-top:1px solid var(--rule);padding:1.5rem 0 3rem;color:var(--mut);f
 output::after{content:"%"}output{min-width:0}
 .btn{display:inline-block;background:var(--ink);color:#fff;border-radius:4px;padding:.55rem 1.1rem;font-weight:600;text-decoration:none}.btn:hover{background:#27384a}
 input[type=search]{font:inherit;background:#f4f6f8;border:1.5px solid var(--rule);border-radius:4px;padding:.5rem .6rem}
+.group>div{min-width:0}
+.row select{min-width:0;max-width:100%;flex:0 1 auto}
+.row input[type=range]{max-width:100%}
+@media(max-width:44rem){
+ .row label{flex:0 0 100%;min-width:0}
+ .row select#mode,.row select#scene,.row select#mic{flex:1 1 10rem}
+ .row input[type=range]{flex:1 1 8rem;min-width:0}
+}
