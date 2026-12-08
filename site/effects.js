@@ -5,7 +5,7 @@ function render(){
  const s=q.value.trim().toLowerCase();
  const list=modes.filter(m=>(tab==='All'||m.tab===tab)&&(!s||m.name.toLowerCase().includes(s)||String(m.id)===s));
  rows.replaceChildren(...list.map(m=>{const tr=document.createElement('tr');
-  tr.innerHTML=`<td></td><td class="id">${m.id}</td><td><code>${frame(m.id)}</code></td><td><a href="control.html?mode=${m.id}">Play</a></td>`;
+  tr.innerHTML=`<td></td><td class="id">${m.id}</td><td><code>${frame(m.id)}</code></td><td><a href="control.html?mode=${m.id}" aria-label="Play ${m.name.replace(/"/g,"")}">Play</a></td>`;
   tr.firstChild.textContent=m.name;return tr}));
  count.textContent=list.length?list.length+' of '+modes.length+' effects':'No effect matches. Clear the search or pick another group.';
 }

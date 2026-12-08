@@ -13,9 +13,9 @@ function encrypt(f){const r=Array.from(crypto.getRandomValues(new Uint8Array(12)
  for(let i=0;i<12;i++)o.push(r[i]^KEY[i%16]);return o}
 function log(line,reset){$('log').textContent=(reset?'':$('log').textContent+'\n')+line}
 // All writes go through one queue so frames never overlap.
-function write(bytes){busy=busy.then(async()=>{
+function write(bytes,withResponse){busy=busy.then(async()=>{
  if(!ch)return;
- try{log('TX '+hex(bytes));const d=new Uint8Array(bytes);ch.writeValueWithoutResponse?await ch.writeValueWithoutResponse(d):await ch.writeValue(d)}
+ try{log('TX '+hex(bytes));const d=new Uint8Array(bytes);ch.writeValueWithoutResponse&&!withResponse?await ch.writeValueWithoutResponse(d):await ch.writeValue(d)}
  catch(e){log('Write failed: '+e.message)}});return busy}
 function send(cmd,p,len){let f=e1(cmd,p,len);
  if($('enc').checked&&ENC_CMDS.has(cmd)){f[0]=0xAA;f[8]=0x55;f=encrypt(f)}
@@ -30,7 +30,7 @@ $('connect').onclick=async()=>{
  try{
   $('status').textContent='Choose a lamp in the browser dialog…';
   dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'ELK'},{namePrefix:'MELK'},{namePrefix:'ELBU'}],optionalServices:[SVC]});
-  dev.addEventListener('gattserverdisconnected',()=>{ch=null;setConnected(false,'Disconnected. Press Connect lamp to reconnect.')});
+  dev.addEventListener('gattserverdisconnected',()=>{ch=null;cancelSliders();setConnected(false,'Disconnected. Press Connect lamp to reconnect.')});
   $('status').textContent='Connecting…';
   const s=await(await dev.gatt.connect()).getPrimaryService(SVC);
   ch=await s.getCharacteristic(WR);
@@ -44,22 +44,24 @@ $('connect').onclick=async()=>{
 $('disc').onclick=()=>dev&&dev.gatt.connected&&dev.gatt.disconnect();
 
 /* strip preview mirrors the chosen colour */
+function look(cls){if(ch)strip.className=cls}
+function cancelSliders(){Object.values(timers).forEach(clearTimeout)}
 function paint(c){document.documentElement.style.setProperty('--lamp',c)}
-$('on').onclick=()=>{send(4,[0xFF,1,1,2,1]);strip.className='strip lit'};
-$('off').onclick=()=>{send(4,[0,1,0,2,1]);strip.className='strip off'};
-function setColour(h){paint(h);strip.className='strip lit';const n=parseInt(h.slice(1),16);send(5,[3,n>>16,(n>>8)&255,n&255,0x10])}
+$('on').onclick=()=>{cancelSliders();send(4,[0xFF,1,1,2,1]);look('strip lit')};
+$('off').onclick=()=>{cancelSliders();send(4,[0,1,0,2,1]);look('strip off')};
+function setColour(h){paint(h);look('strip lit');const n=parseInt(h.slice(1),16);send(5,[3,n>>16,(n>>8)&255,n&255,0x10])}
 $('col').oninput=e=>{paint(e.target.value);throttled('col',()=>setColour(e.target.value))};
 $('bri').oninput=e=>{$('briv').textContent=e.target.value;throttled('bri',()=>send(1,[clamp(e.target.value,0,100),1,0xFF,2,1],4))};
 $('spd').oninput=e=>{$('spdv').textContent=e.target.value;throttled('spd',()=>send(2,[clamp(e.target.value,0,100)]))};
 $('diyspd').oninput=e=>$('diyspdv').textContent=e.target.value;
 
-$('setmode').onclick=()=>{strip.className='strip chase';send(3,[+$('mode').value,6])};
-$('setscene').onclick=()=>{strip.className='strip chase';send(0x31,[+$('scene').value,7])};
-$('setmic').onclick=()=>{strip.className='strip chase';send(3,[+$('mic').value,4])};
+$('setmode').onclick=()=>{cancelSliders();look('strip chase');send(3,[+$('mode').value,6])};
+$('setscene').onclick=()=>{cancelSliders();look('strip chase');send(0x31,[+$('scene').value,7])};
+$('setmic').onclick=()=>{cancelSliders();look('strip chase');send(3,[+$('mic').value,4])};
 $('setleds').onclick=()=>{const n=clamp($('leds').value,10,1000);$('leds').value=n;send(0x21,[n&255,n>>8,0])};
 $('setorder').onclick=()=>send(0x81,[...$('order').value].map(c=>({R:1,G:2,B:3})[c]));
 $('sync').onclick=()=>{const d=new Date(),wd=d.getDay()===0?255:d.getDay()-1;send(0x83,[d.getHours(),d.getMinutes(),d.getSeconds(),wd],6)};
-$('info').onclick=()=>write([0x8E,5,0x84,255,255,255,255]);
+$('info').onclick=()=>write([0x8E,5,0x84,255,255,255,255],true);
 
 /* custom scene */
 function diyFrames(cols,mode,grad,speed){
@@ -72,10 +74,10 @@ $('diysend').onclick=async()=>{
  log('',true);
  for(const f of diyFrames(diy,+$('diymode').value,+$('diygrad').value,clamp($('diyspd').value,0,100))){
   await write(f);await new Promise(r=>setTimeout(r,40))}
- strip.className='strip chase'};
+ look('strip chase')};
 function drawDiy(){const c=$('diycols');c.innerHTML='';
  diy.forEach((v,i)=>{const e=document.createElement('input');e.type='color';e.value=v;e.setAttribute('aria-label','Scene colour '+(i+1));e.oninput=()=>diy[i]=e.value;c.append(e)});
- $('diyadd').disabled=$('lamp').disabled||diy.length>=10;$('diydel').disabled=$('lamp').disabled||diy.length<=1}
+ $('diyadd').disabled=diy.length>=10;$('diydel').disabled=diy.length<=1}
 $('diyadd').onclick=()=>{if(diy.length<10){diy.push('#ffffff');drawDiy()}};
 $('diydel').onclick=()=>{if(diy.length>1){diy.pop();drawDiy()}};
 
