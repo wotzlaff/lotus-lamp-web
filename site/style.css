@@ -5,6 +5,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 "Bric
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{text-decoration-color:var(--lamp);text-decoration-thickness:3px}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:2px}
+/* main only takes focus from the router and skip link, so screen readers start at the new page; no ring around the whole page */
+main:focus{outline:none}
 .wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
 .skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.5rem 1rem;z-index:9}
 
