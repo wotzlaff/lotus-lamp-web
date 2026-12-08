@@ -8,8 +8,7 @@ Reverse-engineered Bluetooth LE protocol of the **LotusLamp X** app (`com.szelk.
 
 | Path | Description |
 |------|-------------|
-| `site/index.html` | Static controller page (power, colour, brightness, Symphony effects, scenes, mic modes, LED count, colour order, scene DIY editor, clock sync, raw TX/RX log) |
-| `site/sy_modes.json` | The 234 Symphony effect modes extracted from the app |
+| `site/` | Static website: `index.html` (start), `control.html` (Web Bluetooth controller), `effects.html` (all 234 effects with frames), `protocol.html`, `app.html`; shared `style.css` and `common.js`; `sy_modes.json` is the effect list |
 | `PROTOCOL.md` | Protocol documentation: GATT, frame formats, commands, encryption, timers, scene DIY, MELK-OA10 cheat sheet |
 | `HANDOFF.md` | Working notes: how the analysis was done, known gaps, next steps |
 

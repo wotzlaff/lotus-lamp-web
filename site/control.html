@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controller · Lotus Controller</title>
+<meta name="description" content="Connect to a MELK-OA10 LED chain over Web Bluetooth.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top"><a class="brand" href="index.html"><i></i>Lotus Controller</a><nav aria-label="Main"><a href="index.html">Start</a><a href="control.html" aria-current="page">Controller</a><a href="effects.html">Effects</a><a href="protocol.html">Protocol</a><a href="app.html">The app</a></nav></header>
+<main id="main">
+
+<section style="padding-top:2.5rem">
+<h1 style="font-size:clamp(2.2rem,6vw,3.8rem)">Controller</h1>
+<p class="lede" id="support">Pick your lamp from the Bluetooth list. Its name starts with MELK-.</p>
+<div class="strip lit" id="strip" aria-hidden="true"></div>
+</section>
+<div class="bar">
+<button id="connect" type="button">Connect lamp</button>
+<button id="disc" type="button" class="quiet" disabled>Disconnect</button>
+<span id="status" role="status" aria-live="polite">Not connected</span>
+</div>
+<fieldset id="lamp" disabled>
+<div class="group"><div><h2>Light</h2><p class="hint">Power, colour and brightness.</p></div><div>
+ <div class="row"><button id="on" type="button">Power on</button><button id="off" type="button" class="quiet">Power off</button></div>
+ <div class="row"><label for="col">Colour</label><input type="color" id="col" value="#ff4fa3"><div class="sw" id="sw" role="group" aria-label="Colour presets"></div></div>
+ <div class="row"><label for="bri">Brightness</label><input type="range" id="bri" min="1" max="100" value="60"><output id="briv" for="bri">60</output></div>
+</div></div>
+
+<div class="group"><div><h2>Effects</h2><p class="hint">The lamp's own animations. <a href="effects.html">Browse them all</a>.</p></div><div>
+ <div class="row"><label for="mode">Effect</label><select id="mode"></select><button id="setmode" type="button">Play</button></div>
+ <div class="row"><label for="spd">Speed</label><input type="range" id="spd" min="0" max="100" value="50"><output id="spdv" for="spd">50</output></div>
+ <div class="row"><label for="scene">Scene</label><select id="scene"></select><button id="setscene" type="button">Play</button></div>
+ <div class="row"><label for="mic">Music</label><select id="mic"></select><button id="setmic" type="button">Play</button></div>
+ <p class="hint">Music modes react to the lamp's built-in microphone.</p>
+</div></div>
+
+<div class="group"><div><h2>Strip</h2><p class="hint">Saved in the lamp. Set these once after installing.</p></div><div>
+ <div class="row"><label for="leds">LED count</label><input type="number" id="leds" min="10" max="1000" value="100" style="width:6rem"><button id="setleds" type="button">Set count</button></div>
+ <div class="row"><label for="order">Colour order</label><select id="order"><option>RGB</option><option>RBG</option><option>GRB</option><option>GBR</option><option>BRG</option><option>BGR</option></select><button id="setorder" type="button">Set order</button></div>
+ <p class="hint">If red shows up as green, change the colour order.</p>
+</div></div>
+
+<div class="group"><div><h2>Custom scene</h2><p class="hint">Up to 10 colours, repeated along the strip.</p></div><div>
+ <div class="row" id="diycols" role="group" aria-label="Scene colours"></div>
+ <div class="row"><button id="diyadd" type="button" class="quiet">Add colour</button><button id="diydel" type="button" class="quiet">Remove colour</button></div>
+ <div class="row"><label for="diymode">Movement</label><select id="diymode"></select></div>
+ <div class="row"><label for="diygrad">Fade</label><select id="diygrad"><option value="0">No fade</option><option value="1">Dark, light, dark</option><option value="2">Dark to light</option></select></div>
+ <div class="row"><label for="diyspd">Speed</label><input type="range" id="diyspd" min="0" max="100" value="50"><output id="diyspdv" for="diyspd">50</output></div>
+ <div class="row"><button id="diysend" type="button">Send scene</button></div>
+</div></div>
+
+<div class="group"><div><h2>Lamp</h2><p class="hint">Housekeeping.</p></div><div>
+ <div class="row"><button id="sync" type="button" class="quiet">Set lamp clock</button><button id="info" type="button" class="quiet">Ask for info</button></div>
+ <label class="chk"><input type="checkbox" id="enc"> Lamp expects encrypted commands</label>
+ <p class="hint">Only needed if the lamp's name contains <code>*</code>. Ticked automatically when detected.</p>
+</div></div>
+</fieldset>
+<details open><summary>Frame log</summary>
+<p class="mut">Everything sent (TX) and received (RX), in hex. Copy this into a bug report if a control misbehaves.</p>
+<pre id="log" aria-live="off">Nothing sent yet.</pre></details>
+</main>
+<footer>Unofficial and independent. Not affiliated with the app's vendor. Use it only with lamps you own. <a href="https://github.com/wotzlaff/lotus-lamp-web">Source on GitHub</a></footer>
+</div>
+<script src="common.js"></script>
+<script src="control.js"></script>
+</body>
+</html>

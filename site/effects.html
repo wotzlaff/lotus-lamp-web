@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Effects · Lotus Controller</title>
+<meta name="description" content="All 234 Symphony effects with their Bluetooth frames.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="top"><a class="brand" href="index.html"><i></i>Lotus Controller</a><nav aria-label="Main"><a href="index.html">Start</a><a href="control.html">Controller</a><a href="effects.html" aria-current="page">Effects</a><a href="protocol.html">Protocol</a><a href="app.html">The app</a></nav></header>
+<main id="main">
+
+<section style="padding-top:2.5rem">
+<h1 style="font-size:clamp(2.2rem,6vw,3.8rem)">Effects</h1>
+<p class="lede">The 234 animations built into Symphony lamps such as the MELK-OA10, with the exact bytes each one sends.</p>
+<input type="search" id="q" placeholder="Search by name or number" aria-label="Search effects" class="" style="font:inherit;background:#f4f6f8;border:1.5px solid var(--rule);border-radius:4px;padding:.5rem .6rem">
+<div class="filters" id="tabs" role="group" aria-label="Filter by group"></div>
+<p class="mut" id="count" role="status" aria-live="polite"></p>
+<div class="tw"><table><thead><tr><th>Name</th><th>Number</th><th>Frame</th><th>Try it</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="mut">Choosing “Play” opens the controller with that effect selected. Bluetooth connections can't carry over between pages, so connect there.</p>
+</section>
+</main>
+<footer>Unofficial and independent. Not affiliated with the app's vendor. Use it only with lamps you own. <a href="https://github.com/wotzlaff/lotus-lamp-web">Source on GitHub</a></footer>
+</div>
+<script src="common.js"></script>
+<script src="effects.js"></script>
+</body>
+</html>
