@@ -93,7 +93,13 @@ td:first-child{white-space:nowrap;padding-right:1.5rem}
 #rows td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:7rem;max-width:26rem}
 #rows code{white-space:nowrap}
 #rows td{padding-right:1.2rem}
-@media(max-width:36rem){#page-effects th:nth-child(2),#rows td.id{display:none}#rows td{padding-right:.7rem}#rows code{font-size:.75em}}
+@media(max-width:36rem){
+ #page-effects thead,#rows td.id{display:none}
+ #page-effects table,#rows{display:block}
+ #rows tr{display:grid;grid-template-columns:1fr auto;gap:.2rem .8rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--rule)}
+ #rows td{border:0;padding:0;max-width:none}
+ #rows td:first-child{grid-column:1/-1;min-width:0}
+}
 td.id{font-variant-numeric:tabular-nums;color:var(--mut)}
 
 /* two-column prose */
