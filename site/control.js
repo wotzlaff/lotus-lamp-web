@@ -11,7 +11,8 @@ const strip=$('strip');buildStrip(strip,36);
 function encrypt(f){const r=Array.from(crypto.getRandomValues(new Uint8Array(12))),o=[];
  for(let i=0;i<9;i++){const ks=((r[i]*27)&255)^((r[(i+3)%12]+55)&255)^((r[(i+7)%12]>>2)&255)^((i*85)&255);o.push(f[i]^ks)}
  for(let i=0;i<12;i++)o.push(r[i]^KEY[i%16]);return o}
-function log(line,reset){$('log').textContent=(reset?'':$('log').textContent+'\n')+line}
+// Keep the last 200 lines so a long fade does not grow the log without end.
+function log(line,reset){const l=reset?[]:$('log').textContent.split('\n');l.push(line);$('log').textContent=l.slice(-200).join('\n')}
 // All writes go through one queue so frames never overlap.
 function write(bytes,withResponse){busy=busy.then(async()=>{
  if(!ch)return;
@@ -45,14 +46,18 @@ $('disc').onclick=()=>dev&&dev.gatt.connected&&dev.gatt.disconnect();
 
 /* strip preview mirrors the chosen colour */
 function look(cls){if(ch)strip.className=cls}
-function cancelSliders(){Object.values(timers).forEach(clearTimeout)}
+function cancelSliders(){Object.values(timers).forEach(clearTimeout);stopFade()}
 function paint(c){document.documentElement.style.setProperty('--lamp',c)}
 $('on').onclick=()=>{cancelSliders();send(4,[0xFF,1,1,2,1]);look('strip lit')};
 $('off').onclick=()=>{cancelSliders();send(4,[0,1,0,2,1]);look('strip off')};
-function setColour(h){paint(h);look('strip lit');const n=parseInt(h.slice(1),16);send(5,[3,n>>16,(n>>8)&255,n&255,0x10])}
+function sendRGB(r,g,b){return send(5,[3,r,g,b,0x10])}
+function setColour(h){stopFade();paint(h);look('strip lit');sendRGB(...rgbOf(h))}
 $('col').oninput=e=>{paint(e.target.value);throttled('col',()=>setColour(e.target.value))};
 $('bri').oninput=e=>{$('briv').textContent=e.target.value;throttled('bri',()=>send(1,[clamp(e.target.value,0,100),1,0xFF,2,1],4))};
-$('spd').oninput=e=>{$('spdv').textContent=e.target.value;throttled('spd',()=>send(2,[clamp(e.target.value,0,100)]))};
+const spdMax=()=>$('spdx').checked?255:100;
+$('spd').oninput=e=>{$('spdv').textContent=e.target.value;throttled('spd',()=>send(2,[clamp(e.target.value,0,spdMax())]))};
+// The app never sends more than 100; the byte holds up to 255. What the firmware does above 100 is unknown.
+$('spdx').onchange=()=>{for(const id of['spd','diyspd']){const r=$(id);r.max=spdMax();r.value=clamp(r.value,0,spdMax());$(id+'v').textContent=r.value}};
 $('diyspd').oninput=e=>$('diyspdv').textContent=e.target.value;
 
 $('setmode').onclick=()=>{cancelSliders();look('strip chase');send(3,[+$('mode').value,6])};
@@ -65,14 +70,14 @@ $('info').onclick=()=>write([0x8E,5,0x84,255,255,255,255],true);
 
 /* custom scene */
 function diyFrames(cols,mode,grad,speed){
- const n=cols.length,L=n*3,rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+ const n=cols.length,L=n*3,rgb=rgbOf;
  const fr=[[0x7E,0x32,L&255,L>>8,0,0,0xFF,0xFF,0xEF]];
  for(let i=0;i<n;i+=2){const p=rgb(cols[i]).concat(i+1<n?rgb(cols[i+1]):[255,255,255]);fr.push([0x7E,0x33,...p,(i>>1)+1])}
  fr.push([0x7E,0x34,mode,grad,speed,255,255,255,0xEF]);
  const sum=fr.flat().reduce((a,b)=>a+b,0)&0xFFFF;fr[0][4]=sum>>8;fr[0][5]=sum&255;return fr}
 $('diysend').onclick=async()=>{
  log('',true);
- for(const f of diyFrames(diy,+$('diymode').value,+$('diygrad').value,clamp($('diyspd').value,0,100))){
+ for(const f of diyFrames(diy,+$('diymode').value,+$('diygrad').value,clamp($('diyspd').value,0,spdMax()))){
   await write(f);await new Promise(r=>setTimeout(r,40))}
  look('strip chase')};
 function drawDiy(){const c=$('diycols');c.innerHTML='';
@@ -80,6 +85,24 @@ function drawDiy(){const c=$('diycols');c.innerHTML='';
  $('diyadd').disabled=diy.length>=10;$('diydel').disabled=diy.length<=1}
 $('diyadd').onclick=()=>{if(diy.length<10){diy.push('#ffffff');drawDiy()}};
 $('diydel').onclick=()=>{if(diy.length>1){diy.pop();drawDiy()}};
+
+/* slow fade: the browser steps the colour itself, so any duration works */
+let fade=null;
+function stopFade(){if(!fade)return;clearInterval(fade.id);fade=null;$('fadego').disabled=false;$('fadestop').disabled=true;$('fadev').textContent=''}
+$('fadego').onclick=()=>{
+ cancelSliders();
+ const a=rgbOf($('fadea').value),b=rgbOf($('fadeb').value),ms=Math.max(0.1,+$('fademin').value||1)*60000,loop=$('fadeloop').checked,t0=performance.now();
+ let last='';look('strip lit');$('fadego').disabled=true;$('fadestop').disabled=false;
+ const step=()=>{
+  let t=(performance.now()-t0)/ms;
+  if(!loop&&t>=1)t=1;else if(loop){t%=2;if(t>1)t=2-t}
+  const c=a.map((v,i)=>Math.round(v+(b[i]-v)*t)),k=c.join();
+  $('fadev').textContent=Math.round(t*100)+'%';
+  if(k!==last){last=k;paint('rgb('+k+')');sendRGB(...c)}
+  if(!loop&&t===1)stopFade()};
+ // At most 4 frames a second; frames are only sent when the colour changes.
+ fade={id:setInterval(step,250)};step()};
+$('fadestop').onclick=stopFade;
 
 /* effects page calls this when you press Play there */
 function pickMode(id){if([...$('mode').options].some(o=>o.value==id))$('mode').value=id}

@@ -54,15 +54,24 @@
 <div class="group"><div><h2>Effects</h2><p class="hint">The lamp's own animations. <a href="#effects">Browse them all</a>.</p></div><div>
  <div class="row"><label for="mode">Effect</label><select id="mode"></select><button id="setmode" type="button">Play</button></div>
  <div class="row"><label for="spd">Speed</label><input type="range" id="spd" min="0" max="100" value="50"><output id="spdv" for="spd">50</output></div>
+ <label class="chk"><input type="checkbox" id="spdx"> Allow speeds 101–255 (experimental)</label>
+ <p class="hint">The app stops at 100. The lamp may ignore, cap or wrap higher values, or go slower. Try it and watch the effect.</p>
  <div class="row"><label for="scene">Scene</label><select id="scene"></select><button id="setscene" type="button">Play</button></div>
  <div class="row"><label for="mic">Music</label><select id="mic"></select><button id="setmic" type="button">Play</button></div>
  <p class="hint">Music modes react to the lamp's built-in microphone.</p>
 </div></div>
 
+<div class="group"><div><h2>Slow fade</h2><p class="hint">Fades between two colours slower than any built-in effect. Keep this tab open and visible while it runs.</p></div><div>
+ <div class="row"><label for="fadea">From</label><input type="color" id="fadea" value="#ff3000"><label for="fadeb">To</label><input type="color" id="fadeb" value="#0040ff"></div>
+ <div class="row"><label for="fademin">Minutes</label><input type="number" id="fademin" min="0.1" max="600" step="0.1" value="10" style="width:6rem"></div>
+ <label class="chk"><input type="checkbox" id="fadeloop" checked> Fade back and forth</label>
+ <div class="row"><button id="fadego" type="button">Start fade</button><button id="fadestop" type="button" class="quiet" disabled>Stop</button><output id="fadev" aria-live="off"></output></div>
+</div></div>
+
 <div class="group"><div><h2>Strip</h2><p class="hint">Saved in the lamp. Set these once after installing.</p></div><div>
  <div class="row"><label for="leds">LED count</label><input type="number" id="leds" min="10" max="1000" value="100" style="width:6rem"><button id="setleds" type="button">Set count</button></div>
  <div class="row"><label for="order">Colour order</label><select id="order"><option>RGB</option><option>RBG</option><option>GRB</option><option>GBR</option><option>BRG</option><option>BGR</option></select><button id="setorder" type="button">Set order</button></div>
- <p class="hint">If red shows up as green, change the colour order.</p>
+ <p class="hint">If red shows up as green, change the colour order. Running and flowing effects step one LED at a time, so a count above the real one makes them cross the strip more slowly.</p>
 </div></div>
 
 <div class="group"><div><h2>Custom scene</h2><p class="hint">Up to 10 colours, repeated along the strip.</p></div><div>
